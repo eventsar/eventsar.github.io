@@ -381,6 +381,10 @@ body.open #drawer{transform:none}
 .h1::first-letter{text-transform:uppercase}
 .hsub{margin-top:12px;color:var(--hero-muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
 .hsub b{color:var(--hero-text);font-weight:800;font-variant-numeric:tabular-nums}
+.pastbtn{display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,var(--hero-text) 38%,transparent);background:transparent;color:var(--hero-text);font:inherit;font-weight:700;padding:4px 14px;border-radius:999px;cursor:pointer;min-height:32px;margin:-5px 0}
+.pastbtn:hover{background:color-mix(in srgb,var(--hero-text) 10%,transparent)}
+.pastbtn[aria-pressed="true"]{background:color-mix(in srgb,var(--hero-text) 16%,transparent);border-color:var(--hero-text)}
+@media (max-width:700px){.pastbtn{margin:0;min-height:40px}}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .pgroup{grid-column:1/-1;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin:14px 0 -4px}
 .pgroup:first-child{margin-top:0}
@@ -808,7 +812,7 @@ html[data-fire="sparks"] .pcb .dt,html[data-fire="sparks"] .pcb .m{color:#FFE7D8
       <h3>Страна</h3><div class="chips" data-f="country"></div>
       <h3>Направление</h3><div class="chips" data-f="line"></div>
       <h3>Источник</h3><div class="chips" data-f="source"></div>
-      <label class="toggle"><input type="checkbox" id="showPast"> Показывать прошедшие в списке</label>
+      <label class="toggle"><input type="checkbox" id="showPast"> Показывать прошедшие</label>
       </div>
       <div class="ffoot"><button class="btn" id="fclose">Показать</button></div>
     </aside>
@@ -1007,7 +1011,8 @@ function matches(e){
   }
   return true;
 }
-const filtered=()=>EVENTS.filter(matches);
+const isPast=e=>e.end<todayISO;
+const filtered=()=>EVENTS.filter(e=>matches(e)&&(S.past||!isPast(e)));
 const onDay=(list,d)=>list.filter(e=>!e.fuzzy&&e.start<=d&&e.end>=d);
 const fuzzyIn=(list,y,m)=>list.filter(e=>e.fuzzy&&e.start.slice(0,7)===`${y}-${pad(m+1)}`);
 function fuzzyLabel(e){const d=parse(e.start);if(e.date_precision==='season')return 'сезон · '+MONTHS[d.getMonth()]+'–'+MONTHS[parse(e.end).getMonth()]+' '+d.getFullYear();return 'дата уточняется · '+MONTHS[d.getMonth()]+' '+d.getFullYear()}
@@ -1067,11 +1072,12 @@ function renderHero(list,period,changed){
   const inP=list.filter(e=>!e.fuzzy&&e.start<=last&&e.end>=first);
   const dls=list.filter(e=>e.deadline&&e.deadline>=todayISO&&e.end>=todayISO).length;
   const ax=inP.filter(e=>e.arthrex&&e.arthrex!=='none').length;
+  const pastN=EVENTS.filter(e=>isPast(e)&&matches(e)).length;
   const big=S.view==='afisha'||S.view==='list'?list.filter(e=>e.end>=todayISO&&e.image).concat(inP.filter(e=>e.image))[0]:inP.find(e=>e.image)||list.find(e=>e.end>=todayISO&&e.image);
   const title=S.view==='afisha'||S.view==='list'?`${MONTHS[c.getMonth()]} ${c.getFullYear()}`:period;
   $('#h1').textContent=title;
   if(fireOn()) fireH1(changed);
-  $('#hsub').innerHTML=`<span><b>${S.view==='afisha'||S.view==='list'?list.filter(e=>e.end>=todayISO).length:inP.length}</b> ${S.view==='afisha'||S.view==='list'?'предстоящих':'в этом периоде'}</span><span><b>${dls}</b> с дедлайном регистрации</span><span><b>${ax}</b> с участием Arthrex</span>`;
+  $('#hsub').innerHTML=`<span><b>${S.view==='afisha'||S.view==='list'?list.filter(e=>e.end>=todayISO).length:inP.length}</b> ${S.view==='afisha'||S.view==='list'?'предстоящих':'в этом периоде'}</span><span><b>${dls}</b> с дедлайном регистрации</span><span><b>${ax}</b> с участием Arthrex</span>${pastN||S.past?`<button type="button" class="pastbtn" id="pastBtn" aria-pressed="${S.past}">${S.past?'Скрыть прошедшие':'Показать прошедшие'}${pastN?' · '+pastN:''}</button>`:''}`;
   const k=$('#hkick'), img=$('#himg');
   if(big){
     k.hidden=false; k.textContent=`Ближайшее с афишей · ${fmtRange(big)} · ${big.city||''}`; k.dataset.id=big.id; k.removeAttribute('tabindex');
@@ -1099,8 +1105,8 @@ function pcard(e){
 }
 function renderAfisha(list){
   const from=`${S.cursor.getFullYear()}-${pad(S.cursor.getMonth()+1)}-01`;
-  const evs=list.filter(e=>S.past?true:e.end>=from);
-  if(!evs.length) return `<div class="empty">Ничего не найдено. Попробуйте снять фильтры${S.past?'':' или включить «прошедшие»'}.</div>`;
+  const evs=list.filter(e=>e.end>=from);
+  if(!evs.length) return `<div class="empty">Ничего не найдено. Попробуйте снять фильтры${S.past?'':' или нажать «Показать прошедшие»'}.</div>`;
   let out='',cur='';
   for(const e of evs.slice(0,S.limit)){
     const d=parse(e.start); const key=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
@@ -1189,7 +1195,7 @@ function renderDay(list){
 function renderList(list){
   const from=iso(S.cursor);
   let evs=list.filter(e=>S.past?true:e.end>=from);
-  if(!evs.length) return `<div class="empty">Ничего не найдено. Попробуйте снять фильтры${S.past?'':' или включить «прошедшие»'}.</div>`;
+  if(!evs.length) return `<div class="empty">Ничего не найдено. Попробуйте снять фильтры${S.past?'':' или нажать «Показать прошедшие»'}.</div>`;
   let out='',cur='';
   for(const e of evs){
     const d=parse(e.start); const key=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
@@ -1329,7 +1335,9 @@ $('#today').onclick=()=>{S.cursor=new Date();S.cursor.setHours(0,0,0,0);S.sel=(S
 $('#views').onclick=$('#tabbar').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;S.limit=48;render();window.scrollTo({top:0})};
 $('#sbtn').onclick=()=>{const on=document.body.classList.toggle('qopen');$('#sbtn').setAttribute('aria-expanded',on);if(on)$('#q').focus();else if(S.q){$('#q').value='';S.q='';render()}};
 $('#q').oninput=e=>{S.q=e.target.value.trim();render()};
-$('#showPast').onchange=e=>{S.past=e.target.checked;render()};
+function setPast(on){S.past=!!on;S.limit=48;$('#showPast').checked=S.past;render()}
+$('#showPast').onchange=e=>setPast(e.target.checked);
+$('#hsub').addEventListener('click',e=>{if(!e.target.closest('#pastBtn'))return;setPast(!S.past);const b=$('#pastBtn');if(b)b.focus({preventScroll:true})});
 let filtersFrom=null;
 function openFilters(from){filtersFrom=from;document.body.classList.add('filters');for(const id of ['#fbtn','#fbtn2'])$(id).setAttribute('aria-expanded','true');$('#fx').focus()}
 function closeFilters(){if(!document.body.classList.contains('filters'))return;document.body.classList.remove('filters');for(const id of ['#fbtn','#fbtn2'])$(id).setAttribute('aria-expanded','false');if(filtersFrom)filtersFrom.focus();filtersFrom=null}

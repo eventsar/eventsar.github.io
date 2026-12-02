@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>EventsAR</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230575D6%27/%3E%3Crect x=%277%27 y=%279%27 width=%2718%27 height=%2716%27 rx=%272%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.2%27/%3E%3Cpath d=%27M7 14h18M12 6v5M20 6v5%27 stroke=%27%23fff%27 stroke-width=%272.2%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFFFFF">
-<script>(function(){var t='arthrex';try{t=localStorage.getItem('evar_theme')||t}catch(e){}if(t==='work'||t==='paper')t='arthrex';if(!/^(arthrex|ortho|kino|flame|lava|dawn|sunset|sparks)$/.test(t))t='arthrex';var h=document.documentElement;h.dataset.theme=t;if(t!=='arthrex'&&t!=='dawn')h.dataset.dark='';if(/^(flame|lava|dawn|sunset|sparks)$/.test(t))h.dataset.fire=t;})()</script>
+<meta name="theme-color" content="#17263e">
+<script>(function(){var t='glass';try{t=localStorage.getItem('evar_theme')||t}catch(e){}if(t==='work'||t==='paper')t='arthrex';if(!/^(glass|arthrex|ortho|kino|flame|lava|dawn|sunset|sparks)$/.test(t))t='glass';var h=document.documentElement;h.dataset.theme=t;if(t!=='arthrex'&&t!=='dawn')h.dataset.dark='';if(/^(flame|lava|dawn|sunset|sparks)$/.test(t))h.dataset.fire=t;})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
@@ -660,6 +660,152 @@ html .pgroup,html[data-dark] .pgroup { text-transform:none; letter-spacing:0; fo
 .toggle.hidtoggle{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;color:var(--text);font-size:13px;line-height:1.35}
 .toggle.hidtoggle small{display:block;color:var(--muted);font-size:12px}
 .chip.hid:not(.on){border-style:dashed;color:var(--muted)}
+
+/* The floating navigator keeps the calendar's six views in one place. */
+:root {
+  --rail-open-width:272px; --rail-small-width:66px; --rail-edge:16px;
+  --rail-width:var(--rail-open-width); --rail-white:#f6f7fc; --rail-ink:#18283c;
+  --evening-sky:radial-gradient(ellipse at 9% -14%,#719ed1 0%,#345580 26%,transparent 57%),
+    radial-gradient(ellipse at 96% 28%,#25365d 0%,transparent 55%),linear-gradient(155deg,#1d304b,#111b31 57%,#0b111c);
+}
+html[data-rail="closed"] { --rail-width:var(--rail-small-width) }
+#app { padding:0 0 0 calc(var(--rail-width) + var(--rail-edge)*2); grid-template-columns:minmax(0,1fr) }
+#app .body { display:block; min-width:0 }
+#app .mainwrap { min-width:0 }
+#app .hrow { justify-content:space-between; gap:12px; padding:12px 20px; align-items:center }
+#app .hrow .brand { display:none }
+#app .hrow .nav { flex:0 1 auto; margin:0; order:0 }
+#app .hrow #tmenu { order:1; margin-left:auto }
+#app .topbar { display:none }
+#app footer { gap:8px; flex-wrap:wrap }
+#rail {
+  position:fixed; z-index:23; left:max(var(--rail-edge),env(safe-area-inset-left)); top:max(var(--rail-edge),env(safe-area-inset-top));
+  bottom:max(var(--rail-edge),env(safe-area-inset-bottom)); width:var(--rail-width); max-height:940px;
+  display:grid; grid-template-columns:minmax(0,1fr) 48px; gap:0; padding:5px;
+  border:1px solid rgba(232,242,255,.4); border-radius:30px; color:#fff; color-scheme:dark;
+  background:radial-gradient(ellipse 180% 53% at 2% -2%,rgba(131,188,253,.85),transparent 90%),
+    linear-gradient(168deg,rgba(49,83,133,.97) 0%,rgba(27,46,80,.97) 33%,rgba(17,25,42,.98) 63%,rgba(14,19,30,.98));
+  box-shadow:inset 0 1px 1px #ffffff42,0 12px 32px #0711203b;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+}
+.rail-scroll { display:flex; flex-direction:column; gap:14px; padding:12px 0 6px 8px; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.rail-head { display:flex; align-items:center; gap:9px; padding-right:8px }
+#rail button,#rail input { font:inherit; letter-spacing:0 }
+#rail button { cursor:pointer; touch-action:manipulation }
+#rail svg { width:18px; height:18px; color:inherit; flex:none; stroke-width:1.7 }
+#rail button:focus-visible,#rail input:focus-visible { outline:2px solid #ffc779; outline-offset:-3px; box-shadow:none }
+#rail .rail-toggle,#rail .rail-fold { flex:none; display:grid; place-items:center; border-radius:50%; color:#fff;
+  background:linear-gradient(142deg,#ffffff32,#ffffff0a); border:1px solid #ffffff47; box-shadow:inset 0 1px #ffffff26 }
+#rail .rail-toggle { width:44px; height:44px }
+#rail .rail-toggle svg { width:22px; height:22px }
+#rail .rail-fold { width:32px; height:32px; margin-left:auto }
+.rail-name { display:grid; gap:2px; min-width:0; line-height:1.15 }
+.rail-name strong { font-size:17px; font-weight:650; letter-spacing:-.02em }
+.rail-name small { color:#eef3ff; font-size:12px }
+.rail-search { display:flex; align-items:center; gap:8px; margin-right:10px; height:42px; padding:0 12px; border-radius:22px;
+  border:1px solid #ffffff35; background:#0b1c332d; color:#f0f5ff }
+#rail .rail-search input { width:100%; min-width:0; border:0; background:transparent; color:white; font-size:14px; outline:0 }
+#rail .rail-search input::placeholder { color:#e4edff; opacity:1 }
+.rail-search:focus-within { outline:2px solid #ffc779; outline-offset:1px }
+#rail .rail-search-short { display:none }
+.rail-views { display:grid; gap:6px; margin:0; padding:0 }
+#rail .rail-link,#rail .rail-category,#rail .rail-foot-button {
+  display:flex; gap:10px; align-items:center; text-align:left; color:#f2f6ff; font-size:14px; font-weight:550; min-width:0; min-height:42px;
+}
+#rail .rail-link { position:relative; isolation:isolate; border:1px solid #ffffff29; margin-right:10px; padding:8px 12px; border-radius:24px;
+  background:linear-gradient(180deg,#ffffff23,#ffffff0a); box-shadow:inset 0 1px #ffffff13 }
+#rail .rail-link:hover { background:#ffffff32 }
+#rail .rail-link[aria-pressed="true"] { border-color:transparent; background:var(--rail-white); color:var(--rail-ink);
+  margin-right:-1px; border-radius:24px 0 0 24px; box-shadow:none }
+#rail .rail-link[aria-pressed="true"]::before,#rail .rail-link[aria-pressed="true"]::after {
+  content:""; position:absolute; right:0; width:12px; height:12px; pointer-events:none;
+}
+#rail .rail-link[aria-pressed="true"]::before { bottom:100%; background:radial-gradient(circle at 0 0,transparent 11px,var(--rail-white) 12px) }
+#rail .rail-link[aria-pressed="true"]::after { top:100%; background:radial-gradient(circle at 0 100%,transparent 11px,var(--rail-white) 12px) }
+.rail-types { padding-right:10px }
+.rail-types h2 { font-size:12px; font-weight:500; color:#c2cde1; margin:0 0 6px 9px }
+.rail-category-list { display:grid; gap:4px }
+#rail .rail-category,#rail .rail-foot-button { border:1px solid transparent; background:transparent; border-radius:12px; padding:6px 10px; width:100% }
+#rail .rail-category:hover,#rail .rail-foot-button:hover { background:#ffffff14 }
+#rail .rail-category[aria-pressed="true"] { background:#ffffff1a; border-color:#ffffff69 }
+.rail-category i { width:9px; height:9px; margin:0 4px; background:var(--dot); border:1px solid #ffffff65; border-radius:50%; flex:none }
+.rail-count { margin-left:auto; color:#d5e0f0; font-size:12px; font-variant-numeric:tabular-nums }
+.rail-foot { margin-top:auto; padding:8px 10px 0 0 }
+#rail .rail-foot-button { border-top:1px solid #ffffff26; color:#dce6f6; border-radius:0 }
+.rail-actions { border-radius:21px; background:var(--rail-white); padding:7px 4px; display:flex; flex-direction:column; align-items:center; gap:7px; color:var(--rail-ink) }
+#rail .rail-action { position:relative; border:none; display:grid; place-items:center; width:38px; min-height:38px; border-radius:14px; background:#e9ecf4; color:#334962 }
+#rail .rail-action:hover { background:#d7deec }
+#rail .rail-action:first-child { background:#315f9e; color:white; box-shadow:0 2px 6px #203a6a36 }
+.rail-filter-count { position:absolute; top:-2px; right:-2px; border-radius:9px; padding:0 4px; background:#f6cc87; color:#402b12; font:600 10px/16px system-ui }
+.rail-vertical { margin:auto 0 10px; writing-mode:vertical-rl; transform:rotate(180deg); color:#52637d; font-size:12px; font-weight:600 }
+#rail .rail-mini-filters { display:none }
+html[data-rail="closed"] #rail { grid-template-columns:minmax(0,1fr); border-radius:32px }
+html[data-rail="closed"] .rail-scroll { align-items:center; padding:5px 0; gap:10px; scrollbar-width:none }
+html[data-rail="closed"] .rail-head,html[data-rail="closed"] .rail-types,html[data-rail="closed"] .rail-foot { padding:0 }
+html[data-rail="closed"] #rail :is(.rail-name,.rail-fold,.rail-search,.rail-actions,.rail-caption,.rail-types h2,.rail-count) { display:none }
+html[data-rail="closed"] #rail :is(.rail-link,.rail-category,.rail-foot-button,.rail-search-short,.rail-mini-filters) {
+  display:grid; place-items:center; width:44px; height:44px; min-height:44px; margin:0; padding:0; border-radius:50%;
+}
+html[data-rail="closed"] #rail .rail-link::before,html[data-rail="closed"] #rail .rail-link::after { display:none }
+html[data-rail="closed"] #rail .rail-search-short,html[data-rail="closed"] #rail .rail-mini-filters { background:#ffffff13; border:1px solid #ffffff30; color:white }
+html[data-rail="closed"] .rail-views { gap:4px }
+html[data-rail="closed"] .rail-category-list { border-top:1px solid #ffffff30; padding-top:4px }
+html[data-rail="closed"] #rail .rail-category { height:32px; min-height:32px }
+#rail-shade { display:none }
+#filter-sheet { width:min(440px,calc(100% - 24px)); height:min(760px,calc(100dvh - 24px)); padding:0; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:20px }
+#filter-sheet::backdrop { background:#07122499; backdrop-filter:blur(3px) }
+#filter-sheet #filters { position:static; inset:auto; display:flex; flex-direction:column; height:100%; padding:0; border:0; background:var(--card); visibility:visible; transform:none }
+#filter-sheet .fhead,#filter-sheet .ffoot { padding:12px 16px; border-block:1px solid var(--line) }
+#filter-sheet .fhead { display:flex; gap:12px; align-items:center }
+#filter-sheet .fhead h2 { font-size:18px; color:var(--text); margin:0 auto 0 0 }
+#filter-sheet .fbody { min-height:0; overflow:auto; flex:1; padding:8px 16px 16px }
+#filter-sheet .ffoot,#filter-sheet #fx { display:block }
+#filter-sheet .ffoot button { width:100% }
+body.filters { overflow:hidden }
+html[data-theme="glass"] { --blue:#a8cdff; --accent:#b9daff; --highlight:#233957; --navy:#eaf1ff;
+  --bg:#111a2a; --panel:#23314a; --panel-2:#172237; --card:#1b2940; --line:#364660; --text:#edf3ff; --muted:#c0cde0;
+  --c-congress:#ecc473; --c-course:#72cca9; --c-cadaver:#e19ebd; --cell-wknd:#1c2a40 }
+html[data-theme="glass"] body,html[data-theme="glass"] #gate { background:var(--evening-sky) fixed }
+html[data-theme="glass"] #gate::before { content:none }
+html[data-theme="glass"] .gate-card { background:linear-gradient(158deg,#567eae70,#131c2fe8 75%); border:1px solid #d5e6ff55; border-radius:28px; backdrop-filter:blur(18px) }
+html[data-theme="glass"] .gate-card h1 { font-weight:550 }
+html[data-theme="glass"] #app { background:transparent }
+html[data-theme="glass"] #app header { background:#101a2beb; border-bottom-color:#b3cae332 }
+html[data-theme="glass"] #hero.noimg { background:transparent; border-bottom-color:#ffffff30; --strong:#f4f7ff; --muted:#dbe5f4 }
+html[data-theme="glass"] .pgroup,html[data-theme="glass"] .list h2 { color:#d9e3f2 }
+html[data-theme="glass"] .sw-glass { background:#4d76af }
+@media (max-width:760px) {
+  :root { --rail-edge:6px; --rail-small-width:52px; --rail-open-width: min(278px,calc(100vw - 32px)) }
+  #app { padding-left:calc(var(--rail-small-width) + max(var(--rail-edge),env(safe-area-inset-left)) + 5px) }
+  #rail { top:max(6px,env(safe-area-inset-top)); bottom:max(6px,env(safe-area-inset-bottom)); max-height:820px }
+  html[data-rail="closed"] #rail { padding:3px }
+  html[data-rail="open"] #rail-shade { display:block; position:fixed; inset:0; z-index:21; background:#0a132573 }
+  html[data-rail="open"] body:has(#app:not([hidden])) { overflow:hidden }
+  #app .hrow { gap:4px; padding:6px 5px; flex-wrap:nowrap }
+  #app .hrow .nav { flex:1 1 0; min-width:0; gap:1px }
+  #app .hrow #tlabel { display:none }
+  #app .hrow #tbtn,#app .hrow .nav .iconbtn { width:36px; min-width:36px }
+  #app .hrow .period { white-space:normal; flex:1 1 44px; min-width:0; padding-inline:2px; line-height:1.15; font-size:14px }
+  #app .hrow #today { display:none }
+  #app .hrow #tmenu { margin:0 }
+  #app .hrow .menu { max-width:calc(100vw - 76px); min-width:min(212px,calc(100vw - 76px)) }
+  #view .mgrid { min-width:0 }
+  #view .cell { min-width:0; padding-inline:1px }
+  #app #hero.noimg { padding:16px 10px }
+  #app footer { padding-inline:10px; margin-bottom:env(safe-area-inset-bottom) }
+  #drawer { max-width:100vw }
+}
+@media (max-height:690px) { .rail-scroll { gap:8px } }
+@media print { #rail,#rail-shade { display:none!important } #app { padding:0 } }
+#rail #views { display:grid }
+#rail .rail-mini-filters { position:relative }
+html[data-theme="glass"] #hero.noimg { min-height:0; padding-block:28px; justify-content:center }
+html[data-theme="glass"] #hero .h1 { font-weight:500; line-height:1.04 }
+html[data-theme="glass"] .pcb .dt { text-transform:none; letter-spacing:0; font-weight:500 }
+html[data-theme="glass"] .pcb .t { font-weight:600 }
+.rail-name small { white-space:nowrap }
+@media (max-width:760px) { html[data-theme="glass"] #hero.noimg { padding-block:18px } }
+
 </style>
 </head>
 <body>
@@ -683,6 +829,36 @@ html .pgroup,html[data-dark] .pgroup { text-transform:none; letter-spacing:0; fo
 
 <div id="app" hidden>
   <a class="skip" href="#view">К содержанию</a>
+  <div id="rail-shade" aria-hidden="true"></div>
+  <aside id="rail" aria-label="Меню календаря">
+    <div class="rail-scroll">
+      <div class="rail-head">
+        <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="views" aria-label="Свернуть меню календаря"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.5 7.5-2.7 6.3-6.3 2.7 2.7-6.3z"/></svg></button>
+        <div class="rail-name"><strong>EventsAR</strong><small>Мероприятия</small></div>
+        <button type="button" id="rail-fold" class="rail-fold" aria-label="Свернуть меню" title="Свернуть меню"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      </div>
+      <form class="rail-search" id="rail-search" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Найти событие" aria-label="Поиск по мероприятиям" enterkeyhint="search"></form>
+      <button type="button" class="rail-search-short" id="sbtn" aria-label="Поиск по мероприятиям" title="Поиск по мероприятиям"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <div class="rail-views" id="views" role="group" aria-label="Вид календаря">
+        <button type="button" class="rail-link" data-v="afisha" title="Афиши" aria-label="Афиши" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.2"/></svg><span class="rail-caption">Афиши</span></button>
+        <button type="button" class="rail-link" data-v="month" title="Месяц" aria-label="Месяц" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><span class="rail-caption">Месяц</span></button>
+        <button type="button" class="rail-link" data-v="year" title="Год" aria-label="Год" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/></svg><span class="rail-caption">Год</span></button>
+        <button type="button" class="rail-link" data-v="week" title="Неделя" aria-label="Неделя" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></svg><span class="rail-caption">Неделя</span></button>
+        <button type="button" class="rail-link" data-v="day" title="День" aria-label="День" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="12" cy="15" r="2"/></svg><span class="rail-caption">День</span></button>
+        <button type="button" class="rail-link" data-v="list" title="Список" aria-label="Список" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="rail-caption">Список</span></button>
+      </div>
+      <section class="rail-types"><h2>Типы мероприятий</h2><div class="rail-category-list" id="rail-types"></div></section>
+      <button type="button" id="fbtn2" class="rail-mini-filters" aria-label="Фильтры" aria-controls="filter-sheet" aria-expanded="false" title="Фильтры"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg><span class="rail-filter-count" id="fcount2" hidden></span></button>
+      <div class="rail-foot"><button type="button" class="rail-foot-button" id="logout" aria-label="Выйти из календаря" title="Выйти из календаря"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span class="rail-caption">Выйти</span></button></div>
+    </div>
+    <div class="rail-actions" role="group" aria-label="Действия календаря">
+      <button type="button" id="fbtn" class="rail-action" aria-label="Фильтры" aria-controls="filter-sheet" aria-expanded="false" title="Фильтры"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg><span class="rail-filter-count" id="fcount" hidden></span></button>
+      <button type="button" class="rail-action" id="rail-today" aria-label="Сегодня" title="Сегодня"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="rail-action" id="rail-prev" aria-label="Предыдущий период" title="Предыдущий период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button type="button" class="rail-action" id="rail-next" aria-label="Следующий период" title="Следующий период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      <span class="rail-vertical" id="rail-view-name" aria-hidden="true">Афиши</span>
+    </div>
+  </aside>
   <header>
     <div class="topbar"></div>
     <div class="hrow">
@@ -693,52 +869,24 @@ html .pgroup,html[data-dark] .pgroup { text-transform:none; letter-spacing:0; fo
         <button class="iconbtn" id="next" aria-label="Следующий период" title="Вперёд (→)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         <button class="btn ghost sm" id="today" title="Сегодня (T)">Сегодня</button>
       </nav>
-      <div class="seg" id="views" role="group" aria-label="Вид календаря">
-        <span class="ind" aria-hidden="true"></span>
-        <button data-v="afisha" class="on" aria-pressed="true">Афиши</button>
-        <button data-v="month" aria-pressed="false">Месяц</button>
-        <button data-v="year" aria-pressed="false">Год</button>
-        <button data-v="week" aria-pressed="false">Неделя</button>
-        <button data-v="day" aria-pressed="false">День</button>
-        <button data-v="list" aria-pressed="false">Список</button>
-      </div>
-      <button class="iconbtn" id="sbtn" aria-label="Поиск" aria-controls="q" aria-expanded="false" title="Поиск"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-      <div class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Поиск…" aria-label="Поиск по мероприятиям"></div>
-      <button class="btn ghost sm mobonly" id="fbtn" aria-controls="filters" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>&nbsp;Фильтры<span class="badge" id="fcount" hidden>0</span></button>
       <div class="tmenu" id="tmenu">
         <button type="button" class="iconbtn" id="tbtn" aria-label="Стиль оформления" title="Стиль оформления" aria-haspopup="menu" aria-expanded="false" aria-controls="tlist"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg><span id="tlabel">Стиль</span></button>
         <div class="menu" id="tlist" role="menu" aria-label="Стиль оформления" hidden>
+          <button type="button" role="menuitemradio" data-t="glass" aria-checked="false"><span class="sw sw-glass" aria-hidden="true"></span><span>Стекло<small>синяя полупрозрачная панель</small></span></button>
           <button type="button" role="menuitemradio" data-t="arthrex" aria-checked="true"><span class="sw sw-arthrex" aria-hidden="true"></span><span>Arthrex<small>светлая, как arthrex.com</small></span></button>
           <button type="button" role="menuitemradio" data-t="ortho" aria-checked="false"><span class="sw sw-ortho" aria-hidden="true"></span><span>OrthoPedia<small>тёмно-синяя</small></span></button>
           <button type="button" role="menuitemradio" data-t="kino" aria-checked="false"><span class="sw sw-kino" aria-hidden="true"></span><span>Кино<small>чёрная, афиши крупно</small></span></button>
-          <button type="button" role="menuitemradio" data-t="flame" aria-checked="false"><span class="sw sw-flame" aria-hidden="true"></span><span>Пламя<small>огонь за стеклом, наклон плиток</small></span></button>
-          <button type="button" role="menuitemradio" data-t="lava" aria-checked="false"><span class="sw sw-lava" aria-hidden="true"></span><span>Лава<small>жидкий фон, раскалённые кромки</small></span></button>
+          <button type="button" role="menuitemradio" data-t="flame" aria-checked="false"><span class="sw sw-flame" aria-hidden="true"></span><span>Пламя<small>тёплый янтарный акцент</small></span></button>
+          <button type="button" role="menuitemradio" data-t="lava" aria-checked="false"><span class="sw sw-lava" aria-hidden="true"></span><span>Лава<small>коралловый акцент</small></span></button>
           <button type="button" role="menuitemradio" data-t="dawn" aria-checked="false"><span class="sw sw-dawn" aria-hidden="true"></span><span>Рассвет<small>светлая, мягкие цвета</small></span></button>
-          <button type="button" role="menuitemradio" data-t="sunset" aria-checked="false"><span class="sw sw-sunset" aria-hidden="true"></span><span>Закат<small>небо меняется при прокрутке</small></span></button>
-          <button type="button" role="menuitemradio" data-t="sparks" aria-checked="false"><span class="sw sw-sparks" aria-hidden="true"></span><span>Искры<small>высокие афиши, искры от курсора</small></span></button>
+          <button type="button" role="menuitemradio" data-t="sunset" aria-checked="false"><span class="sw sw-sunset" aria-hidden="true"></span><span>Закат<small>розовый акцент</small></span></button>
+          <button type="button" role="menuitemradio" data-t="sparks" aria-checked="false"><span class="sw sw-sparks" aria-hidden="true"></span><span>Искры<small>золотой акцент</small></span></button>
         </div>
       </div>
-      <button class="iconbtn" id="logout" aria-label="Выйти" title="Выйти"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></button>
     </div>
   </header>
 
   <div class="body">
-    <aside id="filters" aria-label="Фильтры">
-      <div class="fhead"><h2>Фильтры</h2><button class="link" id="reset">Сбросить</button><button class="iconbtn mobonly" id="fx" aria-label="Закрыть фильтры"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div class="fbody">
-      <h3>Тип</h3><div class="chips" data-f="type"></div>
-      <label class="toggle hidtoggle"><input type="checkbox" id="showHidden"><span>Показывать скрытые типы<small>Мастер-класс, клиническое наблюдение, хирургическая поддержка, совещание</small></span></label>
-      <h3>Специализация</h3><div class="chips" data-f="specialty"></div>
-      <h3>Статус</h3><div class="chips" data-f="status"></div>
-      <h3>Участие Arthrex</h3><div class="chips" data-f="arthrex"></div>
-      <h3>Формат</h3><div class="chips" data-f="format"></div>
-      <h3>Страна</h3><div class="chips" data-f="country"></div>
-      <h3>Направление</h3><div class="chips" data-f="line"></div>
-      <h3>Источник</h3><div class="chips" data-f="source"></div>
-      <label class="toggle"><input type="checkbox" id="showPast"> Показывать прошедшие</label>
-      </div>
-      <div class="ffoot"><button class="btn" id="fclose">Показать</button></div>
-    </aside>
     <div class="mainwrap">
       <section id="hero" class="noimg" aria-label="Обзор периода">
         <div class="hposter" aria-hidden="true"><img id="himg" alt="" decoding="async"></div>
@@ -755,16 +903,27 @@ html .pgroup,html[data-dark] .pgroup { text-transform:none; letter-spacing:0; fo
     <span id="built"></span>
   </footer>
 
-  <nav id="tabbar" aria-label="Разделы">
-    <button type="button" data-v="afisha" class="on" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.2"/></svg><span>Афиши</span></button>
-    <button type="button" data-v="month" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><span>Месяц</span></button>
-    <button type="button" data-v="year" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/></svg><span>Год</span></button>
-    <button type="button" data-v="week" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></svg><span>Неделя</span></button>
-    <button type="button" data-v="list" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Список</span></button>
-    <button type="button" id="fbtn2" aria-controls="filters" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg><span>Фильтры</span><span class="badge" id="fcount2" hidden>0</span></button>
-  </nav>
+
 </div>
 
+<dialog id="filter-sheet" aria-label="Фильтры мероприятий">
+    <aside id="filters" aria-label="Фильтры">
+      <div class="fhead"><h2>Фильтры</h2><button class="link" id="reset">Сбросить</button><button class="iconbtn mobonly" id="fx" type="button" aria-label="Закрыть фильтры"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="fbody">
+      <h3>Тип</h3><div class="chips" data-f="type"></div>
+      <label class="toggle hidtoggle"><input type="checkbox" id="showHidden"><span>Показывать скрытые типы<small>Мастер-класс, клиническое наблюдение, хирургическая поддержка, совещание</small></span></label>
+      <h3>Специализация</h3><div class="chips" data-f="specialty"></div>
+      <h3>Статус</h3><div class="chips" data-f="status"></div>
+      <h3>Участие Arthrex</h3><div class="chips" data-f="arthrex"></div>
+      <h3>Формат</h3><div class="chips" data-f="format"></div>
+      <h3>Страна</h3><div class="chips" data-f="country"></div>
+      <h3>Направление</h3><div class="chips" data-f="line"></div>
+      <h3>Источник</h3><div class="chips" data-f="source"></div>
+      <label class="toggle"><input type="checkbox" id="showPast"> Показывать прошедшие</label>
+      </div>
+      <div class="ffoot"><button class="btn" id="fclose">Показать</button></div>
+    </aside>
+</dialog>
 <div id="overlay"></div>
 <div id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" tabindex="-1"></div>
 
@@ -906,6 +1065,13 @@ function buildFilters(){
     const add=(k,v)=>{if(v===undefined||v===null||v==='')return;counts[k][v]=(counts[k][v]||0)+1};
     add('type',e.type); e.specialty.forEach(v=>add('specialty',v)); add('status',e.status); add('arthrex',e.arthrex||'none'); add('format',e.format); add('country',e.country||'—'); add('line',e.line); add('source',e.source);
   }
+  const typeNames={congress:'Конгрессы',course:'Курсы',cadaver:'Кадавер-лабы',webinar:'Вебинары'};
+  const types=TYPE_ORDER.filter(t=>counts.type[t]>0 && !HIDE_DEFAULT.has(t)).slice(0,3);
+  $('#rail-types').innerHTML=types.map(t=>{
+    const label=typeNames[t]||L.type[t], count=counts.type[t];
+    return `<button type="button" class="rail-category" data-type="${t}" aria-label="${esc(label)} · ${count}" title="${esc(label)} · ${count}" aria-pressed="false"><i style="--dot:var(--c-${t})" aria-hidden="true"></i><span class="rail-caption">${esc(label)}</span><span class="rail-count">${count}</span></button>`;
+  }).join('');
+  $('#rail-types').parentElement.hidden=!types.length;
   for(const box of document.querySelectorAll('.chips')){
     const k=box.dataset.f; const dict=L[k];
     let keys=Object.keys(counts[k]);
@@ -941,16 +1107,15 @@ function fuzzyLabel(e){const d=parse(e.start);if(e.date_precision==='season')ret
 
 /* ======================= рендер ======================= */
 let lastKey='';
-function moveInd(){const seg=$('#views'),ind=seg.querySelector('.ind'),on=seg.querySelector('button.on');if(!ind||!on)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`;requestAnimationFrame(()=>ind.classList.add('ready'))}
-window.addEventListener('resize',moveInd);
 function setPeriod(t){const b=$('#period');if(b.textContent===t)return;b.textContent=t;b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}
 function render(){
   const list=filtered(); const v=$('#view');
   if(!VIEWS.includes(S.view)) S.view='afisha';
   const n=Object.values(S.f).reduce((a,s)=>a+s.size,0)+(S.q?1:0)+(S.showHidden?1:0);
   for(const id of ['#fcount','#fcount2']){$(id).hidden=!n;$(id).textContent=n}
-  document.querySelectorAll('#views button,#tabbar button[data-v]').forEach(b=>{const on=b.dataset.v===S.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  moveInd();
+  document.querySelectorAll('#views button[data-v]').forEach(b=>{const on=b.dataset.v===S.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#rail-view-name').textContent=$('#views [aria-pressed="true"]').getAttribute('aria-label');
+  for(const b of $('#rail-types').children) b.setAttribute('aria-pressed',String(S.f.type.has(b.dataset.type)));
   const fo=document.body.classList.contains('filters'); $('#fbtn').setAttribute('aria-expanded',fo); $('#fbtn2').setAttribute('aria-expanded',fo);
   const c=S.cursor;
   /* FLIP: запоминаем, где стояли карточки, до перерисовки */
@@ -1253,17 +1418,78 @@ function shift(n){
 }
 $('#prev').onclick=()=>shift(-1); $('#next').onclick=()=>shift(1);
 $('#today').onclick=()=>{S.cursor=new Date();S.cursor.setHours(0,0,0,0);S.sel=(S.view==='month'&&isCompact())?todayISO:null;render()};
-$('#views').onclick=$('#tabbar').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;S.limit=48;render();window.scrollTo({top:0})};
-$('#sbtn').onclick=()=>{const on=document.body.classList.toggle('qopen');$('#sbtn').setAttribute('aria-expanded',on);if(on)$('#q').focus();else if(S.q){$('#q').value='';S.q='';render()}};
-$('#q').oninput=e=>{S.q=e.target.value.trim();render()};
+const rail = $('#rail');
+const railMobile = matchMedia('(max-width:760px)');
+const railViews = $('#views');
+const sidebarBackground = [$('#app header'),$('#app .body'),$('#app footer')];
+let desktopExpanded = true;
+try { desktopExpanded = localStorage.getItem('evar_sidebar') !== 'closed' } catch {}
+
+function setRail(expanded, remember=false) {
+  document.documentElement.dataset.rail = expanded ? 'open' : 'closed';
+  $('#rail-toggle').setAttribute('aria-expanded',String(expanded));
+  $('#rail-toggle').setAttribute('aria-label',expanded ? 'Свернуть меню календаря' : 'Развернуть меню календаря');
+  $('#rail-toggle').title = $('#rail-toggle').getAttribute('aria-label');
+  const overlay = expanded && railMobile.matches;
+  for (const element of sidebarBackground) element.inert = overlay;
+  rail.setAttribute('role',overlay ? 'dialog' : 'navigation');
+  if (overlay) rail.setAttribute('aria-modal','true');
+  else rail.removeAttribute('aria-modal');
+  if (remember && !railMobile.matches) {
+    desktopExpanded = expanded;
+    try { localStorage.setItem('evar_sidebar',expanded ? 'open' : 'closed') } catch {}
+  }
+}
+function returnToCalendar() {
+  if (railMobile.matches) {
+    setRail(false);
+    $('#view').focus({preventScroll:true});
+  }
+}
+$('#rail-toggle').onclick = () => setRail(document.documentElement.dataset.rail !== 'open',true);
+$('#rail-fold').onclick = () => { setRail(false,true); $('#rail-toggle').focus() };
+$('#rail-shade').onclick = () => { setRail(false); $('#rail-toggle').focus() };
+railMobile.addEventListener('change',() => setRail(railMobile.matches ? false : desktopExpanded));
+setRail(railMobile.matches ? false : desktopExpanded);
+$('#sbtn').onclick = () => { setRail(true,true); $('#q').focus() };
+$('#rail-search').onsubmit = e => { e.preventDefault(); if(railMobile.matches) returnToCalendar(); else $('#view').focus() };
+$('#q').oninput = e => { S.q=e.target.value.trim(); render() };
+$('#rail-today').onclick = () => { $('#today').click(); returnToCalendar() };
+$('#rail-prev').onclick = () => shift(-1);
+$('#rail-next').onclick = () => shift(1);
+railViews.onclick = e => {
+  const button = e.target.closest('button[data-v]');
+  if (!button) return;
+  if (S.view !== button.dataset.v) { S.view=button.dataset.v; S.limit=48; render(); window.scrollTo({top:0}) }
+  returnToCalendar();
+};
+$('#rail-types').onclick = e => {
+  const b=e.target.closest('[data-type]');
+  if (!b) return;
+  const chip=$('#filters').querySelector('[data-f="type"] [data-v="'+CSS.escape(b.dataset.type)+'"]');
+  if(chip) { chip.click(); returnToCalendar() }
+};
+const filterSheet = $('#filter-sheet');
+function markFilterSheet(open) {
+  for (const id of ['#fbtn','#fbtn2']) $(id).setAttribute('aria-expanded',String(open));
+  document.body.classList.toggle('filters',open);
+}
+function openFilters() {
+  if (!filterSheet.open) { filterSheet.showModal(); markFilterSheet(true); $('#fx').focus() }
+}
+function closeFilters() { if (filterSheet.open) filterSheet.close() }
+$('#fbtn').onclick = $('#fbtn2').onclick = openFilters;
+$('#fclose').onclick = $('#fx').onclick = closeFilters;
+filterSheet.addEventListener('close',()=>markFilterSheet(false));
+filterSheet.addEventListener('click',e=>{
+  if(e.target!==filterSheet) return;
+  const r=filterSheet.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) closeFilters();
+});
+
 function setPast(on){S.past=!!on;S.limit=48;$('#showPast').checked=S.past;render()}
 $('#showPast').onchange=e=>setPast(e.target.checked);
 $('#hsub').addEventListener('click',e=>{if(!e.target.closest('#pastBtn'))return;setPast(!S.past);const b=$('#pastBtn');if(b)b.focus({preventScroll:true})});
-let filtersFrom=null;
-function openFilters(from){filtersFrom=from;document.body.classList.add('filters');for(const id of ['#fbtn','#fbtn2'])$(id).setAttribute('aria-expanded','true');$('#fx').focus()}
-function closeFilters(){if(!document.body.classList.contains('filters'))return;document.body.classList.remove('filters');for(const id of ['#fbtn','#fbtn2'])$(id).setAttribute('aria-expanded','false');if(filtersFrom)filtersFrom.focus();filtersFrom=null}
-$('#fbtn').onclick=e=>openFilters(e.currentTarget); $('#fbtn2').onclick=e=>openFilters(e.currentTarget);
-$('#fclose').onclick=closeFilters; $('#fx').onclick=closeFilters;
 $('#overlay').onclick=closeEvent;
 $('#period').onclick=()=>{
   const inp=document.createElement('input');inp.type='month';inp.value=`${S.cursor.getFullYear()}-${pad(S.cursor.getMonth()+1)}`;
@@ -1287,6 +1513,16 @@ $('#view').addEventListener('keydown',e=>{
   const t=e.target.closest('.card[data-id],.pc[data-id]'); if(t){e.preventDefault();openEvent(t.dataset.id,t)}
 });
 document.addEventListener('keydown',e=>{
+  if (!DATA || filterSheet.open) return;
+  if (railMobile.matches && document.documentElement.dataset.rail==='open') {
+    if(e.key==='Escape') { e.preventDefault(); setRail(false); $('#rail-toggle').focus(); return }
+    if(e.key==='Tab') {
+      const items=[...rail.querySelectorAll('button,input')].filter(n=>n.getClientRects().length && !n.disabled);
+      if(e.shiftKey && document.activeElement===items[0]) { e.preventDefault(); items.at(-1).focus() }
+      else if(!e.shiftKey && document.activeElement===items.at(-1)) { e.preventDefault(); items[0].focus() }
+    }
+    return;
+  }
   if(e.key==='Escape'){if(!$('#tlist').hidden){toggleTmenu(false);$('#tbtn').focus();return}closeEvent();closeFilters();return}
   if(document.body.classList.contains('open')){
     if(e.key==='Tab'){const f=[...$('#drawer').querySelectorAll('button,a[href],input,[tabindex="0"]')].filter(x=>!x.disabled);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('#drawer'))){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
@@ -1308,11 +1544,11 @@ function themeSwitch(t){
 }
 
 /* ======================= стиль оформления ======================= */
-const THEMES={arthrex:'#FFFFFF',ortho:'#041729',kino:'#000000',flame:'#16191b',lava:'#16191b',dawn:'#fffefa',sunset:'#16191b',sparks:'#16191b'};
-const TNAME={arthrex:'Arthrex',ortho:'OrthoPedia',kino:'Кино',flame:'Пламя',lava:'Лава',dawn:'Рассвет',sunset:'Закат',sparks:'Искры'};
+const THEMES={glass:'#17263e',arthrex:'#FFFFFF',ortho:'#041729',kino:'#000000',flame:'#16191b',lava:'#16191b',dawn:'#fffefa',sunset:'#16191b',sparks:'#16191b'};
+const TNAME={glass:'Стекло',arthrex:'Arthrex',ortho:'OrthoPedia',kino:'Кино',flame:'Пламя',lava:'Лава',dawn:'Рассвет',sunset:'Закат',sparks:'Искры'};
 function applyTheme(t,save){
   if(t==='work'||t==='paper') t='arthrex';
-  if(!THEMES[t]) t='arthrex';
+  if(!THEMES[t]) t='glass';
   document.documentElement.dataset.theme=t;
   const H=document.documentElement;
   if(t==='arthrex'||t==='dawn') delete H.dataset.dark; else H.dataset.dark='';
@@ -1327,7 +1563,7 @@ $('#tbtn').onclick=()=>toggleTmenu($('#tlist').hidden);
 $('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;toggleTmenu(false);themeSwitch(b.dataset.t);$('#tbtn').focus()};
 $('#tlist').addEventListener('keydown',e=>{const items=[...$('#tlist').querySelectorAll('[data-t]')];const i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu')&&!$('#tlist').hidden)toggleTmenu(false)});
-applyTheme(document.documentElement.dataset.theme||'arthrex',false);
+applyTheme(document.documentElement.dataset.theme||'glass',false);
 
 /* автоматический вход, если пароль сохранён в этой вкладке */
 const saved=sessionStorage.getItem('ak_pw');
